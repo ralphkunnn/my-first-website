@@ -1,26 +1,346 @@
-<!DOCTYPE html>
-<html>
+<!--
+  Palapas National High School - Learning Hub
+  Single-file static website (index.html)
+
+  How to use:
+  1. Download this file and rename it to index.html
+  2. Customize the content (school name, logo, resources)
+  3. Push to a GitHub repo and enable GitHub Pages (branch: main, folder: root)
+
+  Features included:
+  - Responsive layout (mobile-first)
+  - Home, About, Subjects, Resources, Contact sections
+  - Simple client-side routing (hash-based) for multiple "pages"
+  - Admin-only sample UI to add announcements/resources stored in localStorage
+  - Accessible markup (ARIA where helpful)
+
+  This is static — for forms or file uploads you'll need a backend or third-party service.
+-->
+
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>My First Website</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f4f4f4;
-            padding: 50px;
-        }
-        h1 {
-            color: #333;
-        }
-        p {
-            color: #555;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Palapas National High School - Learning Hub</title>
+  <meta name="description" content="Learning Hub for Palapas National High School — subjects, resources, announcements, and contact." />
+  <style>
+    :root{
+      --accent:#0b6efd;
+      --muted:#6b7280;
+      --bg:#f7fafc;
+      --card:#ffffff;
+      --maxw:1100px;
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:#0f172a; -webkit-font-smoothing:antialiased;
+      line-height:1.4; padding-bottom:60px;
+    }
+    .container{max-width:var(--maxw); margin:24px auto; padding:0 16px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .branding{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    nav{display:flex;gap:12px}
+    a.nav{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600}
+    a.nav.active{background:var(--card); color:var(--accent); box-shadow:0 2px 8px rgba(2,6,23,0.06)}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 6px 20px rgba(12,18,31,0.06)}
+    .title{font-size:1.6rem;margin:8px 0}
+    .subtitle{color:var(--muted)}
+
+    /* Grid */
+    .grid{display:grid;grid-template-columns:repeat(1,1fr);gap:16px}
+    .subjects{display:grid;grid-template-columns:repeat(1,1fr);gap:12px}
+    .subject{padding:12px;border-radius:10px;border:1px solid #eef2ff}
+
+    /* Resources */
+    .resources ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .resource{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;background:#fbfdff}
+    .resource a{font-weight:600;text-decoration:none;color:#064e3b}
+
+    /* Footer */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    /* Admin */
+    .admin{margin-top:8px}
+    input,textarea,select,button{font-family:inherit}
+    input,textarea,select{padding:10px;border-radius:8px;border:1px solid #e6edf3;width:100%}
+    button{cursor:pointer;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:white}
+
+    /* Responsive */
+    @media(min-width:720px){
+      .hero{grid-template-columns:1fr 360px}
+      .grid{grid-template-columns:2fr 1fr}
+      .subjects{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
 </head>
 <body>
-    <h1>Hello World! 🌍</h1>
-    <p>My first website is live on GitHub Pages!</p>
+  <div class="container">
+    <header>
+      <div class="branding">
+        <div class="logo">PN</div>
+        <div>
+          <div style="font-weight:700">Palapas National High School</div>
+          <div style="font-size:0.85rem;color:var(--muted)">Learning Hub — Student & Teacher Resources</div>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation">
+        <a href="#home" class="nav" data-route="home">Home</a>
+        <a href="#subjects" class="nav" data-route="subjects">Subjects</a>
+        <a href="#resources" class="nav" data-route="resources">Resources</a>
+        <a href="#contact" class="nav" data-route="contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="app">
+      <!-- pages are shown based on hash route -->
+
+      <section id="home" class="hero page">
+        <div class="card">
+          <h1 class="title">Welcome to the Palapas Learning Hub</h1>
+          <p class="subtitle">A central place for announcements, subject notes, assignments, and learning materials for students and teachers of Palapas National High School.</p>
+
+          <div style="margin-top:14px">
+            <h3 style="margin:8px 0">Latest Announcements</h3>
+            <div id="announcements" aria-live="polite"></div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <a href="#resources" class="nav" style="background:var(--accent);color:white">Go to Resources</a>
+            <a href="#subjects" class="nav">Browse Subjects</a>
+          </div>
+        </div>
+
+        <aside class="card">
+          <h4 style="margin:6px 0">Quick links</h4>
+          <ul style="padding-left:18px;color:var(--muted)">
+            <li>School Calendar</li>
+            <li>Online Classes (Zoom/Google Meet)</li>
+            <li>Scholarship & Guidance</li>
+          </ul>
+
+          <div style="margin-top:12px">
+            <h4 style="margin:6px 0">Admin</h4>
+            <div class="admin">
+              <label style="font-size:0.85rem;color:var(--muted)">Admin password (demo):</label>
+              <input id="adminPass" placeholder="Enter password to manage" />
+              <div style="height:8px"></div>
+              <button id="adminLogin">Unlock Admin</button>
+              <div id="adminArea" style="display:none;margin-top:10px"></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="subjects" class="page" style="display:none; margin-top:18px">
+        <div class="grid">
+          <div class="card">
+            <h2 class="title">Subjects & Class Pages</h2>
+            <p class="subtitle">Select a subject to view notes, assignments, and links.</p>
+
+            <div class="subjects" id="subjectList" style="margin-top:12px">
+              <!-- subject cards inserted here -->
+            </div>
+          </div>
+
+          <aside class="card">
+            <h4>Teacher's Corner</h4>
+            <p class="subtitle">Upload lesson plans and coordinate with other teachers.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="resources" class="page" style="display:none;margin-top:18px">
+        <div class="card resources">
+          <h2 class="title">Resources</h2>
+          <p class="subtitle">Downloadable notes, worksheets, and external links.</p>
+
+          <ul id="resourceList" style="margin-top:12px"></ul>
+        </div>
+      </section>
+
+      <section id="contact" class="page" style="display:none;margin-top:18px">
+        <div class="card">
+          <h2 class="title">Contact & Feedback</h2>
+          <p class="subtitle">Questions? Reach out to the school office or submit feedback below.</p>
+
+          <form id="contactForm" style="margin-top:12px;display:grid;gap:8px;max-width:600px">
+            <label>Name
+              <input name="name" required />
+            </label>
+            <label>Email
+              <input name="email" type="email" required />
+            </label>
+            <label>Message
+              <textarea name="message" rows="5" required></textarea>
+            </label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="submit">Send Message</button>
+              <div id="contactMsg" style="color:var(--muted)"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div style="margin-top:20px">© <span id="year"></span> Palapas National High School — Learning Hub</div>
+    </footer>
+  </div>
+
+  <script>
+    // Basic client-side router
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('a.nav');
+    function showRoute(route){
+      pages.forEach(p => p.style.display = (p.id === route ? '' : 'none'));
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.route === route));
+    }
+    function routeFromHash(){
+      const hash = location.hash.replace('#','') || 'home';
+      return hash.split('/')[0];
+    }
+    window.addEventListener('hashchange', ()=> showRoute(routeFromHash()));
+    showRoute(routeFromHash());
+
+    // Populate year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Demo data and storage
+    const DEFAULT_ANNOUNCEMENTS = [
+      {id:1, text:'Welcome back! Classes start on August 18.'},
+      {id:2, text:'Parent-Teacher meeting: Sept 5, 9:00 AM.'}
+    ];
+
+    const DEFAULT_SUBJECTS = [
+      {id:'math', name:'Mathematics', teacher:'Mr. Santos', desc:'Algebra, Geometry, Trigonometry'},
+      {id:'eng', name:'English', teacher:'Ms. Cruz', desc:'Grammar, Literature, Writing'},
+      {id:'sci', name:'Science', teacher:'Mr. dela Rosa', desc:'Biology, Chemistry, Physics'},
+      {id:'hist', name:'Araling Panlipunan', teacher:'Ms. Reyes', desc:'History & Civics'}
+    ];
+
+    const STORAGE_KEY = 'pnls_learninghub_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if(!state){
+      state = {announcements: DEFAULT_ANNOUNCEMENTS, subjects: DEFAULT_SUBJECTS, resources: []};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Render announcements
+    function renderAnnouncements(){
+      const el = document.getElementById('announcements');
+      el.innerHTML = '';
+      const anns = state.announcements.slice().reverse();
+      if(anns.length===0) el.textContent = 'No announcements yet.';
+      anns.forEach(a=>{
+        const d = document.createElement('div');
+        d.style.padding='8px 10px'; d.style.borderBottom='1px dashed #eef2ff';
+        d.textContent = a.text; el.appendChild(d);
+      })
+    }
+    renderAnnouncements();
+
+    // Render subjects
+    function renderSubjects(){
+      const el = document.getElementById('subjectList'); el.innerHTML='';
+      state.subjects.forEach(s=>{
+        const div = document.createElement('div'); div.className='subject';
+        div.innerHTML = `<strong>${s.name}</strong><div style="font-size:0.9rem;color:var(--muted)">${s.teacher}</div><p style="margin-top:8px;color:var(--muted)">${s.desc}</p><div style=\"margin-top:8px\"><a href=\"#resources\" class=\"nav\">View Resources</a></div>`;
+        el.appendChild(div);
+      })
+    }
+    renderSubjects();
+
+    // Render resources
+    function renderResources(){
+      const list = document.getElementById('resourceList'); list.innerHTML='';
+      if(state.resources.length===0){
+        const li = document.createElement('li'); li.textContent='No resources yet. Admins can add downloadable files or links.'; list.appendChild(li); return;
+      }
+      state.resources.forEach(r=>{
+        const li = document.createElement('li'); li.className='resource';
+        li.innerHTML = `<div style="flex:1"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a><div style="font-size:0.85rem;color:var(--muted)">${r.note||''}</div></div><div style="font-size:0.8rem;color:var(--muted)">${r.tag||''}</div>`;
+        list.appendChild(li);
+      })
+    }
+    renderResources();
+
+    // Contact form (demo only) — will not send emails without a backend
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      // Save to localStorage as simulated messages
+      const msgs = JSON.parse(localStorage.getItem('pnls_messages_v1')||'[]');
+      msgs.push({name:fd.get('name'), email:fd.get('email'), message:fd.get('message'), time:Date.now()});
+      localStorage.setItem('pnls_messages_v1', JSON.stringify(msgs));
+      document.getElementById('contactMsg').textContent = 'Message saved locally. For real delivery, configure a backend or email service.';
+      e.target.reset();
+    });
+
+    // Admin demo: simple password check
+    const ADMIN_PASSWORD = 'palapas123'; // change this before sharing publicly
+    document.getElementById('adminLogin').addEventListener('click', ()=>{
+      const pass = document.getElementById('adminPass').value;
+      if(pass===ADMIN_PASSWORD){
+        showAdminArea();
+      } else {
+        alert('Incorrect admin password');
+      }
+    });
+
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAnnouncements(); renderSubjects(); renderResources(); }
+
+    function showAdminArea(){
+      const area = document.getElementById('adminArea'); area.style.display='block';
+      area.innerHTML = `
+        <div style="display:grid;gap:8px">
+          <label>New announcement<textarea id="annText" rows="2" placeholder="Write announcement"></textarea></label>
+          <button id="addAnn">Add Announcement</button>
+          <hr />
+          <label>Resource title<input id="resTitle" placeholder="Resource title" /></label>
+          <label>Resource URL<input id="resURL" placeholder="https://" /></label>
+          <label>Tag<input id="resTag" placeholder="e.g. Grade 10 / Math" /></label>
+          <button id="addRes">Add Resource</button>
+          <hr />
+          <button id="logoutAdmin" style="background:#374151">Logout Admin</button>
+        </div>
+      `;
+
+      document.getElementById('addAnn').addEventListener('click', ()=>{
+        const txt = document.getElementById('annText').value.trim(); if(!txt) return alert('Enter announcement');
+        state.announcements.push({id:Date.now(), text:txt}); saveState(); document.getElementById('annText').value='';
+      });
+
+      document.getElementById('addRes').addEventListener('click', ()=>{
+        const t = document.getElementById('resTitle').value.trim(); const u = document.getElementById('resURL').value.trim(); if(!t||!u) return alert('Add title and URL');
+        state.resources.push({id:Date.now(), title:t, url:u, tag:document.getElementById('resTag').value}); saveState(); document.getElementById('resTitle').value=''; document.getElementById('resURL').value=''; document.getElementById('resTag').value='';
+      });
+
+      document.getElementById('logoutAdmin').addEventListener('click', ()=>{ area.style.display='none'; document.getElementById('adminPass').value=''; });
+    }
+
+    // On first load, if route is home show announcements; else route shows
+    // Accessibility: focus management when navigating
+    window.addEventListener('hashchange', ()=>{
+      const route = routeFromHash();
+      const firstHeading = document.querySelector(`#${route} h2, #${route} h1`);
+      if(firstHeading) firstHeading.setAttribute('tabindex','-1'), firstHeading.focus();
+    });
+
+    // Initial focus set
+    document.querySelector('header').setAttribute('role','banner');
+
+  </script>
 </body>
 </html>
-
